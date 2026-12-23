@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
@@ -8,137 +9,175 @@
 <link href="https://fonts.googleapis.com/css2?family=Unica+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui, sans-serif;}
+*{ box-sizing:border-box; margin:0; padding:0; }
+body, button, textarea, input{ font-family:system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif; }
+
+/* ===== 配色：深色 ===== */
 :root{
- --bg:#07071a;
- --panel-bg:#0d0d2e;
- --textarea-bg:#121230;
- --textarea-border:#5544aa;
- --text:#e6e8ff;
- --text-dim:#b8b6e0;
- --track-hover:rgba(120,90,255,0.15);
- --label-bg:rgba(255,255,255,0.06);
- --label-border:rgba(255,255,255,0.12);
- --scrollbar:#7744ff;
- --scrollbar-track:#1a1a3f;
+  color-scheme:dark;
+  --bg:#1b1a33;
+  --surface:#232142;
+  --border:#34325a;
+  --border-strong:#55537f;
+  --text:#ebeaff;
+  --text-dim:#c5c3e6;
+  --blank:#55537f;
+  --btn:#2f2b52;
+  --btn-hover:#3f3a6e;
+  --track-hover:#242244;
+  --accent:#cfc2ff;
+  --toast-bg:#ebeaff;
+  --toast-text:#1b1a33;
 }
+/* ===== 配色：淺色 ===== */
 body.light-mode{
- --bg:#f4f6ff;
- --panel-bg:#ffffff;
- --textarea-bg:#fbfbff;
- --textarea-border:#bbc8ff;
- --text:#5b5a7a;
- --text-dim:#7d7ca0;
- --track-hover:rgba(80,110,255,0.12);
- --label-bg:rgba(30,40,80,0.06);
- --label-border:rgba(30,40,80,0.12);
- --scrollbar:#b8b0ff;
- --scrollbar-track:#e9eaff;
+  color-scheme:light;
+  --bg:#f7f7ff;
+  --surface:#ffffff;
+  --border:#d8dcf5;
+  --border-strong:#b9bcd8;
+  --text:#35335a;
+  --text-dim:#5b5a7a;
+  --blank:#b9bcd8;
+  --btn:transparent;
+  --btn-hover:#e9e8fb;
+  --track-hover:#eeeefc;
+  --accent:#7a66d6;
+  --toast-bg:#35335a;
+  --toast-text:#ffffff;
 }
-body{ background:var(--bg); color:var(--text); padding:16px 8px; transition:background 0.25s, color 0.25s; }
-.header-wrap{ max-width:920px; margin:0 auto 12px; display:flex; align-items:center; justify-content:center; position:relative; }
-h1{ font-family: 'Unica One', sans-serif; font-size:clamp(24px, 3vw, 32px); font-weight:400; letter-spacing:1.5px; color:#e6e8ff; text-shadow:0 0 8px #7733ff,0 0 14px #3399ff; margin:0; }
-body.light-mode h1{ color:#5b5a7a; text-shadow:0 0 4px rgba(120,90,255,0.25); }
-#btnToggleTheme{ position:absolute; right:0; }
-.control-panel{ max-width:920px; margin:0 auto 16px; }
-.textarea-wrap{ position:relative; }
-textarea{ width:100%; background:var(--textarea-bg); color:var(--text); border:1px solid var(--textarea-border); border-radius:8px; padding:10px; font-size:14px; min-height:220px; resize:vertical; }
-textarea::-webkit-scrollbar { width: 8px; }
-textarea::-webkit-scrollbar-track { background: var(--scrollbar-track); border-radius: 99px; }
-textarea::-webkit-scrollbar-thumb { background: var(--scrollbar); border-radius: 99px; }
-textarea::-webkit-scrollbar-thumb:hover { opacity:0.8; }
-.textarea-actions{ position:absolute; top:8px; right:8px; display:flex; gap:6px; }
-.icon-btn{ width:28px; height:28px; border-radius:6px; border:none; cursor:pointer; display:grid; place-items:center; background:rgba(255,255,255,0.12); color:var(--text); font-size:16px; }
-body.light-mode .icon-btn{ background:rgba(0,0,0,0.08); }
-/* 匯出按鈕獨立區塊，不再蓋在scroll-container裡面 */
-.export-bar{ max-width:920px; margin:0 auto 8px; text-align:right; }
-#btnPngTop{
- padding:6px 10px;
- border:none;
- border-radius:6px;
- font-size:13px;
- cursor:pointer;
- display:inline-flex;
- align-items:center;
- gap:4px;
- background:linear-gradient(90deg,#ff7a7a,#ffd36a);
- box-shadow:0 0 8px rgba(255,122,122,0.35);
- color:#fff;
+/* ===== 每條軌自己的馬卡龍色：底色、字色、做完的底色（深／淺） ===== */
+.track{ --fill:#cfc2ff; --ink:#35236f; --done-dark:#2f2b52; --done-light:#efebff; }
+.track.c1{ --fill:#aee8e6; --ink:#0a474a; --done-dark:#1f3d47; --done-light:#e2f7f6; }
+.track.c2{ --fill:#ffc9de; --ink:#6b1f45; --done-dark:#472a40; --done-light:#ffeef5; }
+.track.c3{ --fill:#ffe39c; --ink:#5a3d00; --done-dark:#453a26; --done-light:#fff6da; }
+.track.c4{ --fill:#b5d6ff; --ink:#143a6e; --done-dark:#24365c; --done-light:#e8f2ff; }
+.track.c5{ --fill:#c9ebb0; --ink:#2b4a12; --done-dark:#2c3f2c; --done-light:#eefae4; }
+.track.c6{ --fill:#ffcdb0; --ink:#6b2f10; --done-dark:#4a3130; --done-light:#fff0e6; }
+
+body{ background:var(--bg); color:var(--text); padding:20px 16px 40px; transition:background-color .2s, color .2s; }
+.wrap{ max-width:960px; margin:0 auto; }
+button{ font:inherit; color:inherit; cursor:pointer; }
+button:focus-visible, .task-block:focus-visible, .label-input:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
+.header-wrap{ display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+h1{ font-family:'Unica One', system-ui, sans-serif; font-size:clamp(26px, 3vw, 34px); font-weight:400; letter-spacing:1.5px; }
+
+.icon-btn, .text-btn{ background:var(--btn); border:1px solid var(--border-strong); border-radius:10px; color:var(--text-dim); transition:background-color .15s, color .15s, border-color .15s; }
+.icon-btn{ width:36px; height:36px; display:grid; place-items:center; font-size:16px; }
+.text-btn{ display:inline-flex; align-items:center; gap:8px; height:36px; padding:0 14px; font-size:14px; white-space:nowrap; flex-shrink:0; }
+.icon-btn:active, .text-btn:active{ transform:translateY(1px); }
+@media (hover:hover){
+  .icon-btn:hover, .text-btn:hover{ background:var(--btn-hover); color:var(--text); border-color:var(--accent); }
 }
-body.light-mode #btnPngTop{
- background:linear-gradient(90deg,#ffd2d4,#ffe680);
- color:#4a3520;
- box-shadow:0 0 8px rgba(255,122,122,0.20);
+
+.textarea-wrap{ position:relative; margin-bottom:20px; }
+textarea{ display:block; width:100%; background:transparent; color:var(--text-dim); border:1px solid var(--border); border-radius:12px; padding:12px 84px 12px 14px; font-size:15px; line-height:1.6; min-height:128px; height:152px; resize:vertical; transition:border-color .15s, color .15s; scrollbar-width:thin; scrollbar-color:var(--border-strong) transparent; }
+textarea:focus{ color:var(--text); border-color:var(--accent); outline:none; }
+textarea::placeholder{ color:var(--text-dim); opacity:.6; }
+/* 複製按鈕在卷軸左邊，中間留空隙，不會碰在一起 */
+#btnCopy{ position:absolute; top:12px; right:32px; }
+
+.chart-bar{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px; }
+.hint{ font-size:13px; line-height:1.5; color:var(--text-dim); }
+.hint .touch{ display:none; }
+
+/* ===== 甘特圖 ===== */
+.scroll-container{ overflow-x:auto; overflow-y:hidden; padding:10px 0 14px; position:relative; scrollbar-width:thin; scrollbar-color:var(--border-strong) transparent; }
+.tracks{ width:max-content; min-width:100%; padding-right:24px; }
+.track{ display:flex; align-items:center; height:56px; margin-bottom:8px; border-radius:12px; transition:background-color .15s; }
+.track.active-hover, .track.active-hover .track-head{ background:var(--track-hover); }
+/* 軌道名稱：圖太長往右捲的時候會留在左邊 */
+.track-head{ position:sticky; left:0; z-index:5; flex-shrink:0; width:var(--head-w, 84px); padding:0 12px 0 0; align-self:stretch; display:flex; align-items:center; background:var(--bg); }
+.track-label, .label-input{ width:100%; height:32px; font-size:14px; color:var(--text-dim); border:1px solid transparent; border-radius:8px; padding:0 8px; text-align:left; background:transparent; }
+.track-label{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; transition:background-color .15s, border-color .15s; border-color:var(--border); cursor:text; }
+.label-input{ background:var(--surface); color:var(--text); border-color:var(--accent); }
+@media (hover:hover){ .track-label:hover{ border-color:var(--accent); color:var(--text); } }
+
+.task-block, .slot{ height:40px; flex-shrink:0; margin-right:4px; border-radius:10px; }
+.task-block{ position:relative; display:flex; align-items:center; padding:0 12px; background:var(--fill); color:var(--ink); cursor:grab; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; }
+.task-block-text{ font-size:15px; font-weight:600; letter-spacing:.2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; pointer-events:none; }
+.task-block.done{ background:var(--done-dark); color:var(--fill); }
+body.light-mode .task-block.done{ background:var(--done-light); color:var(--ink); }
+.task-block.done .task-block-text{ text-decoration:line-through; font-weight:500; }
+.task-block.done::before{ content:"✓"; font-weight:700; font-size:14px; margin-right:6px; }
+.task-block.blank{ background:transparent; border:2px dashed var(--blank); color:var(--text-dim); }
+.task-block.blank .task-block-text{ visibility:hidden; }
+@media (hover:hover){
+  .task-block:not(.blank):hover{ box-shadow:0 0 0 2px color-mix(in srgb, var(--fill) 45%, transparent); }
+  .task-block.blank:hover{ border-color:var(--accent); }
 }
-.scroll-container{ overflow-x:auto; overflow-y:hidden; padding:16px 8px; max-width:920px; margin:0 auto; position:relative; }
-.scroll-container::-webkit-scrollbar { height: 8px; }
-.scroll-container::-webkit-scrollbar-track { background: var(--scrollbar-track); border-radius: 99px; }
-.scroll-container::-webkit-scrollbar-thumb { background: var(--scrollbar); border-radius: 99px; }
-.scroll-container::-webkit-scrollbar-thumb:hover { opacity:0.8; }
-.track{ display:flex; flex-direction:row; height:44px; margin-bottom:16px; align-items:center; position:relative; transition:background-color 0.15s; flex-shrink:0; }
-.track.active-hover{ background:var(--track-hover); border-radius:10px; }
-.track-label{ width:60px; font-size:13px; color:var(--text-dim); flex-shrink:0; background:var(--label-bg); border:1px solid var(--label-border); border-radius:8px; padding:4px 6px; text-align:center; }
-.task-block{ height:34px; display:flex; align-items:center; justify-content:flex-start; border-radius:8px; padding:0 8px; margin-right:4px; user-select:none; touch-action:none; position:relative; transition:filter 0.2s, opacity 0.2s, box-shadow 0.2s; overflow:hidden; white-space:nowrap; flex-shrink:0; }
-.task-block.draggable{ cursor:grab; }
-.task-block:active.draggable{ cursor:grabbing; }
-.task-block-text{ font-size:14px; font-weight:600; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; letter-spacing:0.2px; }
-.task-block.blank{ color:transparent; border:2px dashed rgba(255,255,255,0.4); background:transparent !important; box-shadow:none !important; }
-body.light-mode .task-block.blank{ border-color:rgba(80,90,140,0.35); }
-.task-block.done{ filter:brightness(0.55) saturate(0.45); box-shadow:none !important; border:1px solid rgba(255,255,255,0.18); }
-body.light-mode .task-block.done{ filter:brightness(0.82) saturate(0.75); border-color:rgba(0,0,0,0.10); }
-.task-block.done::after{ content:"✓"; position:absolute; right:12px; top:50%; transform:translateY(-50%); color:rgba(255,255,255,0.85); font-weight:bold; font-size:13px; }
-body.light-mode .task-block.done::after{ color:rgba(26,31,58,0.85); }
-.resize-handle{ position:absolute; right:0; top:0; width:10px; height:100%; cursor:ew-resize; }
-.dragging{ opacity:0.72; transform:scale(1.06) translateY(-3px); z-index:999; }
-.floating-snap-line{ position:fixed; width:8px; height:42px; background:#ffffff; box-shadow: 0 0 6px #fff, 0 0 14px #b488ff, 0 0 28px #7744ff; border-radius:4px; pointer-events:none; z-index:9999; display:none; }
-body.light-mode .floating-snap-line{ background:#333355; box-shadow: 0 0 6px #8888ff, 0 0 14px #b488ff; }
-.toast{ position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:rgba(20,20,40,0.92); color:white; padding:8px 14px; border-radius:8px; font-size:13px; opacity:0; pointer-events:none; transition:opacity 0.25s; z-index:99999; }
-body.light-mode .toast{ background:rgba(240,244,255,0.96); color:#5b5a7a; border:1px solid #bbc8ff; }
+
+/* 右邊的調整把手：看得見的小直條，一半伸到兩塊的縫隙裡，少佔方塊本體 */
+.resize-handle{ position:absolute; right:-4px; top:0; width:12px; height:100%; cursor:ew-resize; touch-action:none; z-index:2; }
+.task-block.blank .resize-handle{ right:-6px; }
+.resize-handle::after{ content:""; position:absolute; right:7px; top:50%; width:3px; height:16px; margin-top:-8px; border-radius:2px; background:currentColor; opacity:.25; transition:opacity .12s, height .12s, margin .12s; }
+@media (hover:hover){
+  .resize-handle:hover::after{ opacity:.9; height:24px; margin-top:-12px; }
+}
+.resizing .resize-handle::after{ opacity:.9; height:24px; margin-top:-12px; }
+
+/* 拖曳中：方塊跟著游標走，原本的位置留一格虛線 */
+.slot{ border:2px dashed var(--accent); opacity:.7; }
+.ghost{ position:fixed !important; left:0; top:0; margin:0; z-index:999; pointer-events:none; box-shadow:0 8px 20px rgba(10,8,40,.28); }
+.task-block.lifted{ display:none; }
+/* 拖曳時整頁固定同一個游標，才不會跳來跳去 */
+body.is-dragging, body.is-dragging *{ cursor:grabbing !important; user-select:none !important; -webkit-user-select:none !important; }
+body.is-resizing, body.is-resizing *{ cursor:ew-resize !important; user-select:none !important; -webkit-user-select:none !important; }
+
+.toast{ position:fixed; left:50%; bottom:24px; transform:translateX(-50%); max-width:calc(100vw - 32px); background:var(--toast-bg); color:var(--toast-text); padding:10px 16px; border-radius:10px; font-size:14px; opacity:0; pointer-events:none; transition:opacity .2s; z-index:9999; }
 .toast.show{ opacity:1; }
-@media (max-width:768px){
- .header-wrap,.control-panel,.export-bar,.scroll-container{ max-width:100%; }
- .track-label{ width:52px; font-size:12px; }
- .task-block{ height:30px; }
- .task-block-text{ font-size:13px; }
+
+@media (max-width:600px){
+  body{ padding:14px 12px 32px; }
+  .icon-btn{ width:40px; height:40px; }
+  .text-btn{ height:40px; }
+  textarea{ font-size:16px; }  /* 小於 16px 時 iPhone 點輸入框會自動放大整頁 */
+  .task-block, .slot{ height:42px; }
 }
+@media (pointer:coarse){
+  .hint .touch{ display:inline; }
+  .hint .mouse{ display:none; }
+  .resize-handle{ width:24px; }
+  .resize-handle::after{ opacity:.45; }
+}
+@media (prefers-reduced-motion:reduce){ *{ transition:none !important; } }
 </style>
 </head>
 <body>
-<div class="header-wrap">
- <h1>LumaTrack</h1>
- <button class="icon-btn" id="btnToggleTheme">
- <i class="fa fa-moon-o"></i>
- </button>
+<div class="wrap">
+  <div class="header-wrap">
+    <h1>LumaTrack</h1>
+    <button class="icon-btn" id="btnToggleTheme" title="切換深淺色" aria-label="切換深淺色"><i class="fa fa-moon-o"></i></button>
+  </div>
+  <div class="textarea-wrap">
+    <textarea id="taskText" aria-label="事項文字" spellcheck="false" placeholder="範例：&#10;&gt;主線&#10;專案啟動|120&#10;需求分析|180&#10;&gt;次要&#10;UI設計|150&#10;__|160"></textarea>
+    <button class="icon-btn" id="btnCopy" title="複製文字" aria-label="複製文字"><i class="fa fa-copy"></i></button>
+  </div>
+  <div class="chart-bar">
+    <p class="hint">
+      <span class="mouse">點一下打勾，按住拖曳換位置，拉右邊改長度，點軌道名稱可以改名</span>
+      <span class="touch">點一下打勾，長按拖曳，拉右邊改長度，點名稱可以改名</span>
+    </p>
+    <button class="text-btn" id="btnPngTop"><i class="fa fa-download"></i>匯出PNG</button>
+  </div>
+  <div class="scroll-container" id="scrollBox"></div>
 </div>
-<div class="control-panel">
- <div class="textarea-wrap">
- <textarea id="taskText" placeholder="範例：&#10;&gt;主線&#10;專案啟動|120&#10;需求分析|180&#10;&gt;次要&#10;UI設計|150&#10;__|160"></textarea>
- <div class="textarea-actions">
- <button class="icon-btn" id="btnCopy">
- <i class="fa fa-copy"></i>
- </button>
- </div>
- </div>
-</div>
-<div class="export-bar">
- <button id="btnPngTop"><i class="fa fa-file-image-o"></i>匯出PNG</button>
-</div>
-<div class="scroll-container" id="scrollBox">
-</div>
-<div class="floating-snap-line" id="snapLine"></div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 <script>
 const scrollBox = document.getElementById("scrollBox");
-const snapLine = document.getElementById("snapLine");
 const ta = document.getElementById("taskText");
 const btnPngTop = document.getElementById("btnPngTop");
 const btnCopy = document.getElementById("btnCopy");
 const btnToggleTheme = document.getElementById("btnToggleTheme");
 const toast = document.getElementById("toast");
-let dragEl = null;
-let isResizing = false;
-let hoverTrack = null;
-let snapTargetX = 0;
+
+const BLANK_NAME = "__";
+const MIN_W = 40;
+const DEFAULT_W = 100;
+const GAP = 4;            // 方塊間距，跟 CSS 的 margin-right 一樣
+const COLOR_COUNT = 7;    // 軌道顏色數，跟 CSS 的 .c0～.c6 一樣
+
 let taskIdCounter = 0;
 const taskMap = new Map();
 let renderDebounceTimer = null;
@@ -147,402 +186,535 @@ let isComposing = false;
 /* === LocalStorage 設定 === */
 const STORAGE_KEY = "lumatrack_data";
 const THEME_STORAGE_KEY = "lumatrack_theme";
+function store(key, value){ try{ localStorage.setItem(key, value); }catch(err){ /* 無痕模式等情況存不了，不影響使用 */ } }
+function load(key){ try{ return localStorage.getItem(key); }catch(err){ return null; } }
 
-function saveToLocalStorage(){
-  localStorage.setItem(STORAGE_KEY, ta.value);
-}
-function loadFromLocalStorage(){
-  const saved = localStorage.getItem(STORAGE_KEY);
-  return saved ?? "";
-}
-
-// 主題儲存、讀取
-function saveTheme(isLight){
-  localStorage.setItem(THEME_STORAGE_KEY, isLight ? "light" : "dark");
-}
-function loadTheme(){
-  return localStorage.getItem(THEME_STORAGE_KEY);
-}
-
-const trackColorsDark = [
-  {c1:"#7b42ff", c2:"#b155ff"},
-  {c1:"#22bbbb", c2:"#33aaff"},
-  {c1:"#904cff", c2:"#cc66ff"},
-  {c1:"#22bbbb", c2:"#33aaff"},
-  {c1:"#8544ff", c2:"#b860ff"},
-  {c1:"#22bbbb", c2:"#33aaff"},
-];
-const trackColorsLight = [
-  {c1:"#c8bfff", c2:"#e0c2ff"},
-  {c1:"#b2e9ef", c2:"#b8dfff"},
-  {c1:"#d0c0ff", c2:"#e8ccff"},
-  {c1:"#b2e9ef", c2:"#b8dfff"},
-  {c1:"#d2c4ff", c2:"#e9d0ff"},
-  {c1:"#b2e9ef", c2:"#b8dfff"},
-];
 function showToast(msg){
- toast.textContent = msg;
- toast.classList.add("show");
- clearTimeout(toast._t);
- toast._t = setTimeout(()=>toast.classList.remove("show"), 1200);
+  toast.textContent = msg;
+  toast.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=>toast.classList.remove("show"), 1600);
+}
+
+/* === 文字 ⇄ 圖表 === */
+function parseText(text){
+  const lines = text.split('\n').map(s=>s.trim()).filter(s=>s);
+  const tracks = [];
+  const getTrack = name=>{
+    let found = tracks.find(t=>t.name===name);
+    if(!found){ found = {name, tasks:[]}; tracks.push(found); }
+    return found;
+  };
+  let currentTrack = null;
+  taskMap.clear();
+  for(const line of lines){
+    if(line.startsWith('>')){
+      currentTrack = getTrack(line.slice(1).trim());
+      continue;
+    }
+    // 還沒寫 > 之前的事項，都放進主線
+    if(!currentTrack) currentTrack = getTrack("主線");
+    const parts = line.split('|').map(s=>s.trim());
+    const name = parts[0];
+    const w = Math.max(MIN_W, Number(parts[1]) || DEFAULT_W);
+    const isBlank = name===BLANK_NAME;
+    const done = !isBlank && parts.slice(1).includes("done");
+    const task = {id:"task-" + (++taskIdCounter), name, w, isBlank, done};
+    taskMap.set(task.id, task);
+    currentTrack.tasks.push(task);
+  }
+  // 只有主線（或什麼都沒寫）時，補一條空的次要可以拖過去；改過名字就不會再冒出來
+  if(tracks.length===0) getTrack("主線");
+  if(tracks.length===1 && tracks[0].name==="主線") getTrack("次要");
+  return tracks;
 }
 function syncGanttToTextarea(){
- const tracks = [...document.querySelectorAll(".track")];
- let lines=[];
- for(const tr of tracks){
- const name = tr.querySelector(".track-label").innerText;
- lines.push(`>${name}`);
- const blks = [...tr.querySelectorAll(".task-block")];
- for(let b of blks){
- const w = parseInt(b.style.width)||100;
- const id = b.dataset.id;
- const task = taskMap.get(id);
- task.w = w;
- const done = task.done ? "|done" : "";
- const text = task.name;
- lines.push(`${text}|${w}${done}`);
- }
- }
- ta.value = lines.join('\n');
- saveToLocalStorage();
-}
-function parseText(text){
- const lines = text.split('\n').map(s=>s.trim()).filter(s=>s);
- const tracks = [ {name:"主線",tasks:[]}, {name:"次要",tasks:[]} ];
- let currentTrack = tracks[0];
- for(let line of lines){
- if(line.startsWith('>')){
- const newName = line.slice(1);
- let found = tracks.find(t=>t.name===newName);
- if(!found){
- found = {name:newName,tasks:[]};
- tracks.push(found);
- }
- currentTrack = found;
- }else if(currentTrack){
- let parts = line.split('|');
- let name = parts[0];
- let w = Number(parts[1])||100;
- let done = parts[2]==="done";
- const id = "task-" + (++taskIdCounter);
- const taskObj = {id, name, w:w, isBlank:(name==="__"), done};
- taskMap.set(id, taskObj);
- currentTrack.tasks.push(taskObj);
- }
- }
- return tracks;
-}
-function updateTrackColors(){
- const isLight = document.body.classList.contains("light-mode");
- const colorList = isLight ? trackColorsLight : trackColorsDark;
- const trackList = [...scrollBox.querySelectorAll(".track")];
- trackList.forEach((tr, trackIdx)=>{
-  const colorCfg = colorList[trackIdx % colorList.length];
-  const blocks = [...tr.querySelectorAll(".task-block")];
-  blocks.forEach(blk=>{
-    if(!blk.classList.contains("blank")){
-      blk.style.background = `linear-gradient(90deg,${colorCfg.c1},${colorCfg.c2})`;
-      blk.style.boxShadow = `0 0 6px ${colorCfg.c1},0 0 12px color-mix(in srgb, ${colorCfg.c2} 50%, transparent)`;
+  const lines = [];
+  for(const tr of scrollBox.querySelectorAll(".track")){
+    lines.push(`>${tr.dataset.name}`);
+    for(const b of tr.querySelectorAll(".task-block")){
+      const task = taskMap.get(b.dataset.id);
+      lines.push(`${task.name}|${task.w}${task.done ? "|done" : ""}`);
     }
-  })
- })
+  }
+  ta.value = lines.join('\n');
+  store(STORAGE_KEY, ta.value);
 }
+function renderFromText(){
+  cancelGesture();
+  render(parseText(ta.value));
+}
+
 function render(tracks){
- scrollBox.innerHTML = "";
- tracks.forEach((tr,idx)=>{
- const divTrack = document.createElement('div');
- divTrack.className = `track`;
- divTrack.dataset.trackid = idx;
- const label = document.createElement('div');
- label.className = "track-label";
- label.innerText = tr.name;
- divTrack.appendChild(label);
- tr.tasks.forEach(t=>{
- const blk = document.createElement('div');
- blk.className = "task-block draggable";
- blk.dataset.id = t.id;
- if(t.isBlank) blk.classList.add("blank");
- if(t.done) blk.classList.add("done");
- blk.style.width = t.w+"px";
- const textSpan = document.createElement("span");
- textSpan.className = "task-block-text";
- textSpan.textContent = t.name;
- blk.appendChild(textSpan);
- const handle = document.createElement('div');
- handle.className = "resize-handle";
- blk.appendChild(handle);
- divTrack.appendChild(blk);
- });
- scrollBox.appendChild(divTrack);
- })
- updateTrackColors();
+  const wrap = document.createElement("div");
+  wrap.className = "tracks";
+  tracks.forEach((tr, idx)=>{
+    const divTrack = document.createElement("div");
+    divTrack.className = `track c${idx % COLOR_COUNT}`;
+    divTrack.dataset.name = tr.name;
+    const head = document.createElement("div");
+    head.className = "track-head";
+    head.appendChild(makeLabel(tr.name));
+    divTrack.appendChild(head);
+    tr.tasks.forEach(t=>divTrack.appendChild(makeBlock(t)));
+    wrap.appendChild(divTrack);
+  });
+  const keepScroll = scrollBox.scrollLeft;
+  scrollBox.replaceChildren(wrap);
+  fitLabels();
+  wrap.querySelectorAll(".task-block").forEach(fitText);
+  scrollBox.scrollLeft = keepScroll;
 }
-function getTrackFromPoint(x,y){
- const tracks = [...document.querySelectorAll('.track')];
- for(const t of tracks){
- const r = t.getBoundingClientRect();
- if(y >= r.top && y <= r.bottom) return t;
- }
- return null;
+function makeLabel(name){
+  const label = document.createElement("button");
+  label.type = "button";
+  label.className = "track-label";
+  label.textContent = name;
+  label.title = `${name}（點一下改名）`;
+  return label;
 }
-function findNearestGapX(track, pointerX){
- const blocks = [...track.querySelectorAll('.task-block')];
- if(blocks.length===0){
- const labelRect = track.querySelector(".track-label").getBoundingClientRect();
- return labelRect.right +10;
- }
- let gaps=[];
- let accX = track.querySelector(".track-label").getBoundingClientRect().right;
- for(let b of blocks){
- gaps.push(accX);
- const br = b.getBoundingClientRect();
- accX = br.right +4;
- }
- gaps.push(accX);
- let best = gaps[0];
- let minDist = Math.abs(pointerX-best);
- for(let g of gaps){
- const d = Math.abs(pointerX-g);
- if(d<minDist){
- minDist=d; best=g;
- }
- }
- return minDist<28 ? best : pointerX;
+function makeBlock(t){
+  const blk = document.createElement("div");
+  blk.className = "task-block";
+  blk.dataset.id = t.id;
+  blk.style.width = t.w + "px";
+  if(t.isBlank){
+    blk.classList.add("blank");
+  }else{
+    blk.tabIndex = 0;
+    blk.setAttribute("role", "checkbox");
+    blk.title = t.name;
+  }
+  const text = document.createElement("span");
+  text.className = "task-block-text";
+  text.textContent = t.name;
+  blk.appendChild(text);
+  const handle = document.createElement("div");
+  handle.className = "resize-handle";
+  blk.appendChild(handle);
+  showDone(blk, t.done);
+  return blk;
 }
-function onStart(e){
- const pt = e.touches ? e.touches[0] : e;
- const target = e.target;
- if(target.classList.contains('resize-handle')){
- isResizing = true; dragEl = target.parentElement; return;
- }
- if(target.classList.contains('task-block') || target.classList.contains('task-block-text')){
- if(target.closest(".task-block") && !["resize-handle","task-block","task-block-text"].includes(target.className)) return;
- dragEl = target.closest('.task-block');
- dragEl.classList.add('dragging');
- snapLine.style.display = "block";
- }
+function showDone(blk, done){
+  blk.classList.toggle("done", done);
+  if(blk.getAttribute("role")) blk.setAttribute("aria-checked", String(done));
 }
-function onMove(e){
- if(!dragEl) return; e.preventDefault();
- const pt = e.touches ? e.touches[0] : e;
- const x = pt.clientX; const y = pt.clientY;
- if(isResizing){
- const rect = dragEl.getBoundingClientRect();
- const newW = Math.max(40, x - rect.left); dragEl.style.width = newW+"px"; return;
- }
- const newTrack = getTrackFromPoint(x,y);
- if(hoverTrack) hoverTrack.classList.remove("active-hover"); hoverTrack = newTrack;
- if(hoverTrack) hoverTrack.classList.add("active-hover");
- if(!hoverTrack){ snapLine.style.display = "none"; return; }
- snapLine.style.display = "block";
- snapTargetX = findNearestGapX(hoverTrack,x);
- const tr = hoverTrack.getBoundingClientRect();
- snapLine.style.left = (snapTargetX -4)+"px";
- snapLine.style.top = (tr.top+5)+"px";
-}
-function onEnd(e){
- if(!dragEl) return;
- const taskId = dragEl.dataset.id;
- const task = taskMap.get(taskId);
- if(isResizing){
- const finalW = parseInt(dragEl.style.width); task.w = finalW; isResizing = false;
- }else{
- if(hoverTrack){
- const blocks = [...hoverTrack.querySelectorAll('.task-block')];
- let idx = blocks.length;
- for(let i=0;i<blocks.length;i++){
- const br = blocks[i].getBoundingClientRect();
- if(snapTargetX < br.left+br.width/2){ idx=i;break; }
- }
- if(idx>=blocks.length) hoverTrack.appendChild(dragEl); else hoverTrack.insertBefore(dragEl,blocks[idx]);
- }
- dragEl.classList.remove('dragging'); snapLine.style.display = "none";
- }
- if(hoverTrack) hoverTrack.classList.remove("active-hover");
- dragEl=null;hoverTrack=null;
- syncGanttToTextarea();
- updateTrackColors();
-}
-function onClickBlock(e){
- const target = e.target;
- if(target.classList.contains('resize-handle')) return;
- const blk = target.closest('.task-block');
- if(blk){
-  if(blk.classList.contains("blank")) return;
-  blk.classList.toggle("done");
-  const id = blk.dataset.id;
-  const task = taskMap.get(id);
-  task.done = blk.classList.contains("done");
+function toggleDone(blk){
+  const task = taskMap.get(blk.dataset.id);
+  if(!task || task.isBlank) return;
+  task.done = !task.done;
+  showDone(blk, task.done);
+  fitText(blk);
   syncGanttToTextarea();
- }
 }
+// 字塞不下時先縮小一點，最小 12px，再塞不下才用「…」
+function fitText(blk){
+  const text = blk.querySelector(".task-block-text");
+  text.style.fontSize = "";
+  const have = text.clientWidth, need = text.scrollWidth;
+  if(have > 0 && need > have){
+    const base = parseFloat(getComputedStyle(text).fontSize);
+    text.style.fontSize = Math.max(12, Math.floor(base * have / need * 2) / 2) + "px";
+  }
+}
+// 所有軌道名稱同寬，照最長的那個決定，太長就「…」
+function fitLabels(){
+  scrollBox.style.removeProperty("--head-w");
+  const labels = [...scrollBox.querySelectorAll(".track-label")];
+  const narrow = scrollBox.clientWidth < 500;
+  const widest = Math.max(0, ...labels.map(l=>l.scrollWidth));
+  scrollBox.style.setProperty("--head-w", Math.min(narrow ? 100 : 160, Math.max(72, widest + 16)) + "px");
+}
+
+/* === 軌道改名：點名稱就能改，Enter 或點旁邊完成，Esc 取消 === */
+function startRename(label){
+  const track = label.closest(".track");
+  const oldName = track.dataset.name;
+  const input = document.createElement("input");
+  input.className = "label-input";
+  input.value = oldName;
+  input.setAttribute("aria-label", "軌道名稱");
+  label.replaceWith(input);
+  input.focus();
+  input.select();
+  let finished = false;
+  const finish = (save)=>{
+    if(finished) return;
+    finished = true;
+    let name = input.value.replace(/^[>\s]+/, "").trim();
+    if(!save || !name) name = oldName;
+    const taken = [...scrollBox.querySelectorAll(".track")].some(t=>t!==track && t.dataset.name===name);
+    if(taken){ showToast(`已經有一條叫「${name}」了`); name = oldName; }
+    track.dataset.name = name;
+    input.replaceWith(makeLabel(name));
+    fitLabels();
+    if(name !== oldName) syncGanttToTextarea();
+  };
+  input.addEventListener("keydown", e=>{
+    if(e.isComposing || e.keyCode===229) return;  // 注音選字的 Enter 不算完成
+    if(e.key==="Enter") finish(true);
+    if(e.key==="Escape") finish(false);
+  });
+  input.addEventListener("blur", ()=>finish(true));
+}
+scrollBox.addEventListener("click", e=>{
+  const label = e.target.closest(".track-label");
+  if(label) startRename(label);
+});
+
+/* === 點、拖、拉的判斷 ===
+   按下去先什麼都不做：
+   - 放開時幾乎沒動 → 打勾
+   - 滑鼠移動超過 5px，或手指長按 → 開始拖
+   - 手指直接滑 → 交給瀏覽器捲動
+   - 從右邊把手按下去再拉 → 改長度 */
+const DRAG_START_PX = 5;
+const LONG_PRESS_MS = 260;
+const EDGE = 48;          // 靠近圖表左右邊緣多少 px 時自動捲動
+let g = null;             // 目前這一次手勢
+let scrollRaf = 0;
+
+scrollBox.addEventListener("pointerdown", e=>{
+  if(g || !e.isPrimary || e.button!==0) return;
+  const blk = e.target.closest(".task-block");
+  if(!blk) return;
+  g = {blk, id:e.pointerId, touch:e.pointerType==="touch", x0:e.clientX, y0:e.clientY, x:e.clientX, y:e.clientY, mode:"wait"};
+  if(e.target.classList.contains("resize-handle")){
+    startResize();
+  }else if(g.touch){
+    g.timer = setTimeout(startDrag, LONG_PRESS_MS);
+  }
+});
+document.addEventListener("pointermove", e=>{
+  if(!g || e.pointerId!==g.id) return;
+  g.x = e.clientX; g.y = e.clientY;
+  if(g.mode==="wait"){
+    if(Math.hypot(g.x-g.x0, g.y-g.y0) < (g.touch ? 10 : DRAG_START_PX)) return;
+    if(g.touch){ endGesture(); return; }  // 還沒長按就滑：是想捲動
+    startDrag();
+  }
+  if(g.mode==="drag") moveDrag();
+  if(g.mode==="resize" && (g.moved ||= Math.abs(g.x-g.x0) > 2)) moveResize();
+});
+document.addEventListener("pointerup", e=>{
+  if(!g || e.pointerId!==g.id) return;
+  const {mode, blk} = g;
+  if(mode==="wait"){ endGesture(); toggleDone(blk); }
+  else if(mode==="drag") dropDrag();
+  else finishResize();
+});
+document.addEventListener("pointercancel", e=>{ if(g && e.pointerId===g.id) cancelGesture(); });
+window.addEventListener("blur", ()=>cancelGesture());
+document.addEventListener("keydown", e=>{
+  if(e.key==="Escape" && g){ cancelGesture(); return; }
+  if((e.key===" " || e.key==="Enter") && e.target.classList?.contains("task-block")){
+    e.preventDefault();
+    if(!g && !e.repeat) toggleDone(e.target);
+  }
+});
+// 手指已經抓起方塊時，不要讓頁面跟著捲
+document.addEventListener("touchmove", e=>{ if(g && g.mode!=="wait" && e.cancelable) e.preventDefault(); }, {passive:false});
+// 手機長按不要跳出選單
+scrollBox.addEventListener("contextmenu", e=>{ if(g && g.touch) e.preventDefault(); });
+
+function capture(){ try{ scrollBox.setPointerCapture(g.id); }catch(err){ /* 游標已經放開 */ } }
+
+function startDrag(){
+  clearTimeout(g.timer);
+  const {blk} = g;
+  const r = blk.getBoundingClientRect();
+  g.mode = "drag";
+  g.homeTrack = blk.closest(".track");
+  g.width = r.width;
+  g.grabX = g.x0 - r.left;
+  g.grabY = g.y0 - r.top;
+  // 跟著游標走的分身；放在同一條軌的顏色類別裡才會有正確的顏色
+  g.ghostWrap = document.createElement("div");
+  g.ghostWrap.className = g.homeTrack.className;
+  g.ghostWrap.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;margin:0;background:none;z-index:999";
+  g.ghost = blk.cloneNode(true);
+  g.ghost.classList.add("ghost");
+  g.ghostWrap.appendChild(g.ghost);
+  document.body.appendChild(g.ghostWrap);
+  // 原位置的虛線格
+  g.slot = document.createElement("div");
+  g.slot.className = "slot";
+  g.slot.style.width = r.width + "px";
+  blk.after(g.slot);
+  blk.classList.add("lifted");
+  document.body.classList.add("is-dragging");
+  capture();
+  if(g.touch && navigator.vibrate) navigator.vibrate(12);
+  moveDrag();
+  autoScroll();
+}
+function moveDrag(){
+  const left = g.x - g.grabX, top = g.y - g.grabY;
+  g.ghost.style.transform = `translate(${left}px, ${top}px) rotate(1deg)`;
+  const track = nearestTrack(g.y);
+  scrollBox.querySelectorAll(".active-hover").forEach(t=>{ if(t!==track) t.classList.remove("active-hover"); });
+  if(!track){ placeSlot(g.homeTrack, g.blk); return; }  // 拖出圖表：虛線格回到原位
+  track.classList.add("active-hover");
+  // 用「把拖的那塊拿掉後」的位置來算，長短不一也不會來回跳
+  const others = [...track.querySelectorAll(".task-block:not(.lifted)")];
+  let x = track.getBoundingClientRect().left + track.querySelector(".track-head").offsetWidth;
+  let before = null;
+  for(const b of others){
+    if(left < x + b.offsetWidth/2){ before = b; break; }
+    x += b.offsetWidth + GAP;
+  }
+  placeSlot(track, before);
+}
+function nearestTrack(y){
+  const box = scrollBox.getBoundingClientRect();
+  if(y < box.top-40 || y > box.bottom+40) return null;
+  let best = null, bestDist = Infinity;
+  for(const t of scrollBox.querySelectorAll(".track")){
+    const r = t.getBoundingClientRect();
+    const d = Math.abs(y - (r.top + r.height/2));
+    if(d < bestDist){ bestDist = d; best = t; }
+  }
+  return best;
+}
+// before 是 null 代表放到最後面；其他方塊滑過去讓位
+function placeSlot(track, before){
+  const slot = g.slot;
+  let next = slot.nextElementSibling;
+  if(next===g.blk && before!==g.blk) next = next.nextElementSibling;
+  if(slot.parentElement===track && next===before) return;
+  const affected = new Set([slot.parentElement, track]);
+  const blocks = [...affected].flatMap(t=>[...t.querySelectorAll(".task-block:not(.lifted)")]);
+  const from = blocks.map(b=>b.getBoundingClientRect().left);
+  track.insertBefore(slot, before);
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  blocks.forEach((b, i)=>{
+    b.getAnimations?.().forEach(a=>{ if(a.id==="shift") a.cancel(); });
+    const dx = from[i] - b.getBoundingClientRect().left;
+    if(Math.abs(dx) > 1 && b.animate) b.animate([{transform:`translateX(${dx}px)`}, {transform:"none"}], {duration:140, easing:"ease-out", id:"shift"});
+  });
+}
+function dropDrag(){
+  const {blk, slot} = g;
+  const before = orderKey();
+  slot.replaceWith(blk);
+  endGesture();
+  fitText(blk);
+  if(orderKey()!==before) syncGanttToTextarea();
+}
+function orderKey(){
+  return [...scrollBox.querySelectorAll(".track")].map(t=>[...t.querySelectorAll(".task-block")].map(b=>b.dataset.id).join()).join("|");
+}
+
+function startResize(){
+  g.mode = "resize";
+  g.w0 = g.blk.offsetWidth;
+  g.scroll0 = scrollBox.scrollLeft;
+  g.blk.classList.add("resizing");
+  document.body.classList.add("is-resizing");
+  capture();
+  autoScroll();
+}
+function moveResize(){
+  g.newW = Math.round(Math.max(MIN_W, g.w0 + (g.x - g.x0) + (scrollBox.scrollLeft - g.scroll0)));
+  g.blk.style.width = g.newW + "px";
+  fitText(g.blk);
+}
+function finishResize(){
+  const {blk, newW, w0, moved} = g;
+  endGesture();
+  if(!moved){ toggleDone(blk); return; }  // 只是點在把手上、沒有拉：一樣當成打勾
+  if(!newW || newW===w0) return;
+  taskMap.get(blk.dataset.id).w = newW;
+  syncGanttToTextarea();
+}
+
+// 拖到圖表左右邊緣時自動捲動
+function autoScroll(){
+  cancelAnimationFrame(scrollRaf);
+  const step = ()=>{
+    if(!g || g.mode==="wait") return;
+    const r = scrollBox.getBoundingClientRect();
+    const headW = scrollBox.querySelector(".track-head").offsetWidth;
+    let v = 0;
+    if(g.x > r.right-EDGE && g.x > g.x0) v = Math.min(1, (g.x-(r.right-EDGE))/EDGE) * 12;
+    else if(g.x < r.left+headW+EDGE/2 && g.x < g.x0) v = -Math.min(1, (r.left+headW+EDGE/2-g.x)/EDGE) * 12;
+    if(v){
+      const old = scrollBox.scrollLeft;
+      scrollBox.scrollLeft = old + v;
+      if(scrollBox.scrollLeft!==old || g.mode==="resize") g.mode==="drag" ? moveDrag() : moveResize();
+    }
+    scrollRaf = requestAnimationFrame(step);
+  };
+  scrollRaf = requestAnimationFrame(step);
+}
+
+// 取消：全部回到按下去之前的樣子
+function cancelGesture(){
+  if(!g) return;
+  if(g.mode==="resize"){
+    const {blk} = g;
+    blk.style.width = taskMap.get(blk.dataset.id).w + "px";
+    endGesture();
+    fitText(blk);
+  }else endGesture();
+}
+function endGesture(){
+  const old = g;
+  g = null;
+  clearTimeout(old.timer);
+  cancelAnimationFrame(scrollRaf);
+  try{ scrollBox.releasePointerCapture(old.id); }catch(err){ /* 本來就沒抓住 */ }
+  old.ghostWrap?.remove();
+  old.slot?.remove();
+  old.blk.classList.remove("lifted", "resizing");
+  document.body.classList.remove("is-dragging", "is-resizing");
+  scrollBox.querySelectorAll(".active-hover").forEach(t=>t.classList.remove("active-hover"));
+}
+
+/* === 複製、匯出、深淺色 === */
 async function copyText(){
- try{ await navigator.clipboard.writeText(ta.value); showToast("已複製"); }catch(err){ ta.select(); document.execCommand("copy"); showToast("已複製"); }
+  try{ await navigator.clipboard.writeText(ta.value); }
+  catch(err){ ta.select(); document.execCommand("copy"); }
+  showToast("已複製");
 }
-async function exportPng(){
- const scale = 2;
- const container = scrollBox;
- container.scrollLeft = 0;
- await new Promise(r => setTimeout(r, 60));
- const paddingRight = 40;
- const fullW = container.scrollWidth + paddingRight;
- const fullH = container.scrollHeight;
- const canvas = document.createElement("canvas");
- const ctx = canvas.getContext("2d");
- canvas.width = fullW * scale;
- canvas.height = fullH * scale;
- ctx.scale(scale, scale);
- const isLight = document.body.classList.contains("light-mode");
- ctx.fillStyle = isLight ? "#f4f6ff" : "#07071a";
- ctx.fillRect(0, 0, fullW, fullH);
- const tracks = [...container.querySelectorAll(".track")];
- const colorList = isLight ? trackColorsLight : trackColorsDark;
- tracks.forEach((tr, trackIndex)=>{
- const trRect = tr.getBoundingClientRect();
- const containerRect = container.getBoundingClientRect();
- const trackX = trRect.left - containerRect.left + container.scrollLeft;
- const trackY = trRect.top - containerRect.top + container.scrollTop;
- const label = tr.querySelector(".track-label");
- const labelRect = label.getBoundingClientRect();
- const labelX = labelRect.left - containerRect.left + container.scrollLeft;
- const labelY = labelRect.top - containerRect.top + container.scrollTop;
- const labelW = labelRect.width;
- const labelH = labelRect.height;
- ctx.fillStyle = isLight ? "rgba(30,40,80,0.06)" : "rgba(255,255,255,0.06)";
- ctx.strokeStyle = isLight ? "rgba(30,40,80,0.12)" : "rgba(255,255,255,0.12)";
- ctx.lineWidth = 1;
- roundRect(ctx, labelX, labelY, labelW, labelH, 8);
- ctx.fill(); ctx.stroke();
- ctx.fillStyle = isLight ? "#7d7ca0" : "#b8b6e0";
- ctx.font = "13px system-ui, sans-serif";
- ctx.textBaseline = "middle";
- ctx.fillText(label.innerText, labelX + 8, labelY + labelH/2);
- const blocks = [...tr.querySelectorAll(".task-block")];
- const colorCfg = colorList[trackIndex % colorList.length];
- blocks.forEach(b=>{
- const bRect = b.getBoundingClientRect();
- const x = bRect.left - containerRect.left + container.scrollLeft;
- const y = bRect.top - containerRect.top + container.scrollTop;
- const w = bRect.width;
- const h = bRect.height;
- const taskId = b.dataset.id;
- const text = taskMap.get(taskId).name;
- if(b.classList.contains("blank")){
- ctx.strokeStyle = isLight ? "rgba(80,90,140,0.35)" : "rgba(255,255,255,0.4)";
- ctx.setLineDash([6,4]); ctx.lineWidth = 2;
- ctx.strokeRect(x+1, y+1, w-2, h-2); ctx.setLineDash([]);
- return;
- }
- const grad = ctx.createLinearGradient(x, y, x+w, y);
- grad.addColorStop(0, colorCfg.c1);
- grad.addColorStop(1, colorCfg.c2);
- ctx.fillStyle = grad;
- if(!b.classList.contains("done")){
- ctx.shadowColor = colorCfg.c2;
- ctx.shadowBlur = isLight ? 10 : 18;
- }else{ ctx.shadowBlur = 0; }
- roundRect(ctx, x, y, w, h, 8); ctx.fill();
- ctx.shadowBlur = 0;
- if(b.classList.contains("done")){
- ctx.fillStyle = isLight ? "rgba(0,0,0,0.10)" : "rgba(0,0,0,0.22)";
- roundRect(ctx, x, y, w, h, 8); ctx.fill();
- }
- ctx.fillStyle = isLight ? "#5b5a7a" : "#ffffff";
- ctx.font = "bold 14px system-ui, sans-serif";
- ctx.textBaseline = "middle";
- const available = w - 34;
- const displayText = ctx.measureText(text).width > available ? text.slice(0, Math.max(1, Math.floor(available / 9))) + "…" : text;
- ctx.fillText(displayText, x + 10, y + h/2);
- if(b.classList.contains("done")){
- ctx.fillStyle = isLight ? "#5b5a7a" : "rgba(255,255,255,0.9)";
- ctx.font = "bold 14px system-ui, sans-serif";
- ctx.fillText("✓", x + w - 26, y + h/2);
- }
- });
- });
- const link = document.createElement("a");
- link.download = "LumaTrack.png";
- link.href = canvas.toDataURL("image/png");
- link.click();
- showToast("已匯出完整PNG");
+
+// 顏色和位置都直接讀畫面上的，改 CSS 配色時匯出的圖會自動跟著變
+function drawChart(){
+  const container = scrollBox;
+  const oldScroll = container.scrollLeft;
+  container.scrollLeft = 0;
+  const box = container.getBoundingClientRect();
+  const pad = 16;
+  const tracks = [...container.querySelectorAll(".track")];
+  const right = Math.max(...[...container.querySelectorAll(".task-block, .track-label")].map(b=>b.getBoundingClientRect().right)) - box.left;
+  const fullW = Math.ceil(Math.max(container.clientWidth, right) + pad*2);
+  const fullH = Math.ceil(container.querySelector(".tracks").offsetHeight + pad*2);
+  const scale = Math.min(2, 16000/fullW);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(fullW * scale);
+  canvas.height = Math.round(fullH * scale);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(scale, scale);
+  const page = getComputedStyle(document.body);
+  ctx.fillStyle = page.backgroundColor;
+  ctx.fillRect(0, 0, fullW, fullH);
+  ctx.textBaseline = "middle";
+  const top0 = tracks[0].getBoundingClientRect().top;
+  const place = el=>{
+    const r = el.getBoundingClientRect();
+    return {x:r.left - box.left + pad, y:r.top - top0 + pad, w:r.width, h:r.height};
+  };
+  const setFont = (el, weight)=>{ const s = getComputedStyle(el); ctx.font = `${weight || s.fontWeight} ${s.fontSize} ${s.fontFamily}`; };
+  tracks.forEach(tr=>{
+    const label = tr.querySelector(".track-label");
+    if(label){
+      const p = place(label), s = getComputedStyle(label);
+      ctx.strokeStyle = page.getPropertyValue("--border").trim();
+      ctx.lineWidth = 1;
+      roundRect(ctx, p.x+.5, p.y+.5, p.w-1, p.h-1, 8);
+      ctx.stroke();
+      ctx.fillStyle = s.color;
+      setFont(label);
+      ctx.fillText(clip(ctx, tr.dataset.name, p.w-18), p.x+9, p.y+p.h/2);
+    }
+    tr.querySelectorAll(".task-block").forEach(b=>{
+      const p = place(b), s = getComputedStyle(b);
+      const task = taskMap.get(b.dataset.id);
+      if(task.isBlank){
+        ctx.strokeStyle = page.getPropertyValue("--blank").trim();
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6,4]);
+        roundRect(ctx, p.x+1, p.y+1, p.w-2, p.h-2, 9);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        return;
+      }
+      ctx.fillStyle = s.backgroundColor;
+      roundRect(ctx, p.x, p.y, p.w, p.h, 10);
+      ctx.fill();
+      ctx.fillStyle = s.color;
+      let x = p.x + 12;
+      const y = p.y + p.h/2 + 1;
+      const textEl = b.querySelector(".task-block-text");
+      if(task.done){
+        setFont(b, 700);
+        ctx.fillText("✓", x, y);
+        x += ctx.measureText("✓").width + 6;
+      }
+      setFont(textEl);
+      const shown = clip(ctx, task.name, p.x + p.w - 12 - x);
+      ctx.fillText(shown, x, y);
+      if(task.done){
+        ctx.fillRect(x, Math.round(y), ctx.measureText(shown).width, 1.2);
+      }
+    });
+  });
+  container.scrollLeft = oldScroll;
+  return canvas;
+}
+function clip(ctx, text, maxW){
+  if(ctx.measureText(text).width <= maxW) return text;
+  const chars = [...text];
+  while(chars.length && ctx.measureText(chars.join("") + "…").width > maxW) chars.pop();
+  return chars.length ? chars.join("") + "…" : "";
 }
 function roundRect(ctx, x, y, w, h, r){
- ctx.beginPath();
- ctx.moveTo(x+r, y);
- ctx.arcTo(x+w, y, x+w, y+h, r);
- ctx.arcTo(x+w, y+h, x, y+h, r);
- ctx.arcTo(x, y+h, x, y, r);
- ctx.arcTo(x, y, x+w, y, r);
- ctx.closePath();
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.arcTo(x+w, y, x+w, y+h, r);
+  ctx.arcTo(x+w, y+h, x, y+h, r);
+  ctx.arcTo(x, y+h, x, y, r);
+  ctx.arcTo(x, y, x+w, y, r);
+  ctx.closePath();
+}
+function saveBlob(blob, filename){
+  const link = document.createElement("a");
+  link.download = filename;
+  link.href = URL.createObjectURL(blob);
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(link.href), 10000);
+  showToast("已匯出完整PNG");
+}
+function exportPng(){
+  drawChart().toBlob(blob=>{
+    if(blob) saveBlob(blob, "LumaTrack.png");
+    else showToast("圖太大，匯出失敗");
+  }, "image/png");
+}
+
+function applyTheme(isLight){
+  document.body.classList.toggle("light-mode", isLight);
+  btnToggleTheme.querySelector("i").className = isLight ? "fa fa-sun-o" : "fa fa-moon-o";
 }
 function toggleTheme(){
- document.body.classList.toggle("light-mode");
- const isLightNow = document.body.classList.contains("light-mode");
- saveTheme(isLightNow); // 切換就儲存主題
- const icon = btnToggleTheme.querySelector("i");
- if(isLightNow){
- icon.className = "fa fa-sun-o"; showToast("已切換淺色模式");
- }else{
- icon.className = "fa fa-moon-o"; showToast("已切換深色模式");
- }
- updateTrackColors();
+  const isLight = !document.body.classList.contains("light-mode");
+  applyTheme(isLight);
+  store(THEME_STORAGE_KEY, isLight ? "light" : "dark");
 }
 
-/* === IME 注音/日文輸入法事件 === */
-ta.addEventListener('compositionstart', ()=>{
-  isComposing = true;
-  clearTimeout(renderDebounceTimer);
-});
-ta.addEventListener('compositionend', ()=>{
-  isComposing = false;
+/* === 輸入框（含注音／日文輸入法） === */
+function scheduleRender(){
   clearTimeout(renderDebounceTimer);
   renderDebounceTimer = setTimeout(()=>{
-    render(parseText(ta.value));
-    saveToLocalStorage();
-  },250);
-});
-
-ta.addEventListener('input', (e)=>{
-  if(isComposing || e.isComposing) return;
-  clearTimeout(renderDebounceTimer);
-  renderDebounceTimer = setTimeout(()=>{
-    render(parseText(ta.value));
-    saveToLocalStorage();
+    renderFromText();
+    store(STORAGE_KEY, ta.value);
   }, 250);
-});
+}
+ta.addEventListener("compositionstart", ()=>{ isComposing = true; clearTimeout(renderDebounceTimer); });
+ta.addEventListener("compositionend", ()=>{ isComposing = false; scheduleRender(); });
+ta.addEventListener("input", e=>{ if(!isComposing && !e.isComposing) scheduleRender(); });
 
 btnCopy.onclick = copyText;
 btnToggleTheme.onclick = toggleTheme;
 btnPngTop.onclick = exportPng;
-document.addEventListener('mousedown',onStart);
-document.addEventListener('touchstart',onStart,{passive:false});
-document.addEventListener('mousemove',onMove);
-document.addEventListener('touchmove',onMove,{passive:false});
-document.addEventListener('mouseup',onEnd);
-document.addEventListener('touchend',onEnd);
-scrollBox.addEventListener('click', onClickBlock);
+window.addEventListener("resize", ()=>{ fitLabels(); });
 
-/* === 頁面初始化 === */
-// 主題初始化：沒有存過預設淺色
-const savedTheme = loadTheme();
-if(savedTheme === null){
-  // 第一次進入：預設淺色模式
-  document.body.classList.add("light-mode");
-  btnToggleTheme.querySelector("i").className = "fa fa-sun-o";
-}else if(savedTheme === "light"){
-  document.body.classList.add("light-mode");
-  btnToggleTheme.querySelector("i").className = "fa fa-sun-o";
-}else{
-  document.body.classList.remove("light-mode");
-  btnToggleTheme.querySelector("i").className = "fa fa-moon-o";
-}
-
-const storedText = loadFromLocalStorage();
-ta.value = storedText;
-if(storedText.trim() !== ""){
-  render(parseText(storedText));
-}
-updateTrackColors();
+/* === 頁面初始化：沒有存過主題就預設淺色 === */
+applyTheme(load(THEME_STORAGE_KEY) !== "dark");
+ta.value = load(STORAGE_KEY) ?? "";
+renderFromText();
 </script>
 </body>
 </html>
