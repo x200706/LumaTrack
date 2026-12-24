@@ -25,6 +25,8 @@ body, button, textarea, input{ font-family:system-ui, -apple-system, "PingFang T
   --btn:#2f2b52;
   --btn-hover:#3f3a6e;
   --track-hover:#242244;
+  --weekend:#262449;
+  --day-line:#45426f;
   --accent:#cfc2ff;
   --toast-bg:#ebeaff;
   --toast-text:#1b1a33;
@@ -42,6 +44,8 @@ body.light-mode{
   --btn:transparent;
   --btn-hover:#e9e8fb;
   --track-hover:#eeeefc;
+  --weekend:#ebeafa;
+  --day-line:#cfd2ec;
   --accent:#7a66d6;
   --toast-bg:#35335a;
   --toast-text:#ffffff;
@@ -125,6 +129,26 @@ body.light-mode .task-block.done{ background:var(--done-light); color:var(--ink)
 body.is-dragging, body.is-dragging *{ cursor:grabbing !important; user-select:none !important; -webkit-user-select:none !important; }
 body.is-resizing, body.is-resizing *{ cursor:ew-resize !important; user-select:none !important; -webkit-user-select:none !important; }
 
+/* ===== 日期（有寫 @開始日 才會出現） ===== */
+.date-hint{ font-size:13px; line-height:1.5; color:var(--text); margin-bottom:8px; }
+.dated{ position:relative; isolation:isolate; overflow-y:clip; }
+/* 軌道之間不留縫，往右捲的時候日期線才不會從名稱旁邊露出來 */
+.dated .track{ height:64px; margin-bottom:0; }
+/* 拖過來的時候底色透一點，看得到要放在哪一天 */
+.dated .track.active-hover{ background:color-mix(in srgb, var(--accent) 14%, transparent); }
+/* 間距算在天數裡、左右各一半，方塊才會剛好對齊日期線 */
+.dated .task-block, .dated .slot{ margin:0 2px; }
+.task-block.tight{ padding:0 5px; }
+.task-block.tight.done::before{ display:none; }
+.axis{ display:flex; }
+.axis-head{ position:sticky; left:0; z-index:5; flex-shrink:0; width:var(--head-w, 84px); background:var(--bg); }
+.day{ position:relative; flex-shrink:0; height:58px; padding-top:8px; text-align:center; font-size:12px; line-height:16px; color:var(--text-dim); border-top:1px solid var(--border-strong); white-space:nowrap; }
+.day::before{ content:""; position:absolute; z-index:-1; left:0; right:0; top:-9999px; bottom:0; border-left:1px solid var(--day-line); }
+.day.weekend::before{ background:var(--weekend); }
+.day span{ display:block; }
+.day .date{ color:var(--text); font-weight:600; }
+.day .year{ font-size:11px; }
+
 .toast{ position:fixed; left:50%; bottom:24px; transform:translateX(-50%); max-width:calc(100vw - 32px); background:var(--toast-bg); color:var(--toast-text); padding:10px 16px; border-radius:10px; font-size:14px; opacity:0; pointer-events:none; transition:opacity .2s; z-index:9999; }
 .toast.show{ opacity:1; }
 
@@ -151,7 +175,7 @@ body.is-resizing, body.is-resizing *{ cursor:ew-resize !important; user-select:n
     <button class="icon-btn" id="btnToggleTheme" title="切換深淺色" aria-label="切換深淺色"><i class="fa fa-moon-o"></i></button>
   </div>
   <div class="textarea-wrap">
-    <textarea id="taskText" aria-label="事項文字" spellcheck="false" placeholder="範例：&#10;&gt;主線&#10;專案啟動|120&#10;需求分析|180&#10;&gt;次要&#10;UI設計|150&#10;__|160"></textarea>
+    <textarea id="taskText" aria-label="事項文字" spellcheck="false" placeholder="範例：&#10;@2026-12-28&#10;&gt;主線&#10;專案啟動|120&#10;需求分析|180&#10;&gt;次要&#10;UI設計|150&#10;__|160"></textarea>
     <button class="icon-btn" id="btnCopy" title="複製文字" aria-label="複製文字"><i class="fa fa-copy"></i></button>
   </div>
   <div class="chart-bar">
@@ -161,6 +185,7 @@ body.is-resizing, body.is-resizing *{ cursor:ew-resize !important; user-select:n
     </p>
     <button class="text-btn" id="btnPngTop"><i class="fa fa-download"></i>匯出PNG</button>
   </div>
+  <p class="date-hint" id="dateHint" role="status" hidden></p>
   <div class="scroll-container" id="scrollBox"></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -171,17 +196,26 @@ const btnPngTop = document.getElementById("btnPngTop");
 const btnCopy = document.getElementById("btnCopy");
 const btnToggleTheme = document.getElementById("btnToggleTheme");
 const toast = document.getElementById("toast");
+const dateHint = document.getElementById("dateHint");
 
 const BLANK_NAME = "__";
 const MIN_W = 40;
 const DEFAULT_W = 100;
 const GAP = 4;            // 方塊間距，跟 CSS 的 margin-right 一樣
 const COLOR_COUNT = 7;    // 軌道顏色數，跟 CSS 的 .c0～.c6 一樣
+const DAY_W = 40;         // 1 天等於多少寬度；舊的數字也照這個換算
+const PART_DAY_W = 56;    // 有不到一天的事時，最短那件至少要這麼寬，字才看得到
+const MAX_DAY_W = 640;
+const MIN_DAYS = 1/48, MAX_DAYS = 3660;
+const EPS = 1e-6;
 
 let taskIdCounter = 0;
 const taskMap = new Map();
 let renderDebounceTimer = null;
 let isComposing = false;
+let startDate = null;     // 有寫 @日期 才有值，沒有就是原本的樣子
+let dateLines = [];       // 原本怎麼寫的 @ 那行，寫回文字時照抄
+let dayW = DAY_W;         // 現在畫面上一天多寬
 
 /* === LocalStorage 設定 === */
 const STORAGE_KEY = "lumatrack_data";
@@ -196,6 +230,34 @@ function showToast(msg){
   toast._t = setTimeout(()=>toast.classList.remove("show"), 1600);
 }
 
+/* === 日期 ===
+   @2026-12-28 是開始日；長度可以寫 3d、0.5d、1/3d。
+   每件事從哪天開始，都是從前面的長度加出來的。 */
+function isDateLine(line){
+  return /^@\s*(\d*$|\d{1,4}[-\/.])/.test(line.normalize("NFKC"));
+}
+// 用當地的年月日，不經過 UTC，才不會差一天；2 月 30 日這種回傳 null
+function parseDate(line){
+  const m = line.normalize("NFKC").match(/^@\s*(\d{4})([-\/.])(\d{1,2})\2(\d{1,2})$/);
+  if(!m) return null;
+  const y = +m[1], mo = +m[3], d = +m[4];
+  const date = new Date(y, mo-1, d);
+  return date.getFullYear()===y && date.getMonth()===mo-1 && date.getDate()===d ? date : null;
+}
+function dayAt(i){ return new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i); }
+function parseDays(raw){
+  const m = (raw || "").match(/^(\d+(?:\.\d+)?|\.\d+)(?:\s*\/\s*(\d+))?\s*d$/i);
+  if(!m) return null;
+  const n = Number(m[1]) / (m[2]===undefined ? 1 : Number(m[2]));
+  return n > 0 && Number.isFinite(n) ? Math.min(MAX_DAYS, Math.max(MIN_DAYS, n)) : null;
+}
+// 舊的數字換成天數時取最接近的半天；沒寫長度就當 1 天。只影響畫面，不會去改文字
+function daysOf(task){
+  if(task.days!==null) return task.days;
+  return task.hasLen ? Math.min(MAX_DAYS, Math.max(.5, Math.round(task.w/DAY_W*2)/2)) : 1;
+}
+function widthOf(task){ return startDate ? daysOf(task)*dayW - GAP : task.w; }
+
 /* === 文字 ⇄ 圖表 === */
 function parseText(text){
   const lines = text.split('\n').map(s=>s.trim()).filter(s=>s);
@@ -207,7 +269,9 @@ function parseText(text){
   };
   let currentTrack = null;
   taskMap.clear();
+  dateLines = [];
   for(const line of lines){
+    if(isDateLine(line)){ dateLines.push(line); continue; }
     if(line.startsWith('>')){
       currentTrack = getTrack(line.slice(1).trim());
       continue;
@@ -216,25 +280,33 @@ function parseText(text){
     if(!currentTrack) currentTrack = getTrack("主線");
     const parts = line.split('|').map(s=>s.trim());
     const name = parts[0];
-    const w = Math.max(MIN_W, Number(parts[1]) || DEFAULT_W);
+    const days = parseDays(parts[1]);
+    const hasLen = days!==null || !!Number(parts[1]);
+    const w = Math.max(MIN_W, days!==null ? days*DAY_W : Number(parts[1]) || DEFAULT_W);
     const isBlank = name===BLANK_NAME;
     const done = !isBlank && parts.slice(1).includes("done");
-    const task = {id:"task-" + (++taskIdCounter), name, w, isBlank, done};
+    const task = {id:"task-" + (++taskIdCounter), name, w, days, raw:parts[1], hasLen, isBlank, done};
     taskMap.set(task.id, task);
     currentTrack.tasks.push(task);
   }
+  startDate = dateLines.map(parseDate).find(d=>d) || null;
   // 只有主線（或什麼都沒寫）時，補一條空的次要可以拖過去；改過名字就不會再冒出來
   if(tracks.length===0) getTrack("主線");
   if(tracks.length===1 && tracks[0].name==="主線") getTrack("次要");
   return tracks;
 }
+// 寫 3d 的就留著 3d；有日期時，沒寫長度的也不幫忙補數字
+function lengthText(task){
+  if(task.days!==null) return "|" + task.raw;
+  return startDate && !task.hasLen ? "" : "|" + task.w;
+}
 function syncGanttToTextarea(){
-  const lines = [];
+  const lines = [...dateLines];
   for(const tr of scrollBox.querySelectorAll(".track")){
     lines.push(`>${tr.dataset.name}`);
     for(const b of tr.querySelectorAll(".task-block")){
       const task = taskMap.get(b.dataset.id);
-      lines.push(`${task.name}|${task.w}${task.done ? "|done" : ""}`);
+      lines.push(`${task.name}${lengthText(task)}${task.done ? "|done" : ""}`);
     }
   }
   ta.value = lines.join('\n');
@@ -262,8 +334,83 @@ function render(tracks){
   const keepScroll = scrollBox.scrollLeft;
   scrollBox.replaceChildren(wrap);
   fitLabels();
+  layoutDates();
   wrap.querySelectorAll(".task-block").forEach(fitText);
   scrollBox.scrollLeft = keepScroll;
+  const badDate = !startDate && dateLines.some(l=>/\d/.test(l));
+  dateHint.hidden = !badDate;
+  dateHint.textContent = badDate ? "開始日要寫成 @2026-12-28 這樣，而且要是真的有的日子，底下才會出現日期。" : "";
+}
+
+/* === 有開始日的時候：決定一天多寬、方塊對齊天數、底下畫日期 === */
+function layoutDates(){
+  const wrap = scrollBox.querySelector(".tracks");
+  wrap.classList.toggle("dated", !!startDate);
+  if(!startDate) return;
+  // 都是一天以上就維持原本的寬度；有不到一天的事，整張圖一起拉寬
+  const tasks = [...taskMap.values()];
+  const shortest = Math.min(1, ...tasks.filter(t=>!t.isBlank).map(daysOf));
+  dayW = shortest < 1 ? Math.min(MAX_DAY_W, Math.max(DAY_W, PART_DAY_W/shortest)) : DAY_W;
+  wrap.querySelectorAll(".task-block").forEach(b=>setWidth(b, widthOf(taskMap.get(b.dataset.id))));
+  wrap.querySelector(".axis")?.remove();
+  updateDates();
+}
+function setWidth(blk, w){
+  blk.style.width = w + "px";
+  blk.classList.toggle("tight", !!startDate && w < 56);
+}
+// 這條軌排到第幾天；拖曳中的那塊算在虛線格的位置
+function trackEnd(track){
+  let end = 0;
+  for(const el of track.children){
+    const blk = el.classList.contains("slot") ? g.blk : el.matches(".task-block:not(.lifted)") ? el : null;
+    if(blk) end += g?.newDays && blk===g.blk ? g.newDays : daysOf(taskMap.get(blk.dataset.id));
+  }
+  return end;
+}
+function daysNeeded(){
+  return Math.ceil(Math.max(0, ...[...scrollBox.querySelectorAll(".track")].map(trackEnd)) - EPS);
+}
+// 日期刻度至少鋪滿畫面；排得更長就跟著長。手勢進行中只加不減，畫面才不會跳
+function updateDates(){
+  if(!startDate) return;
+  const wrap = scrollBox.querySelector(".tracks");
+  let axis = wrap.querySelector(".axis");
+  if(!axis){
+    axis = document.createElement("div");
+    axis.className = "axis";
+    const head = document.createElement("div");
+    head.className = "axis-head";
+    axis.appendChild(head);
+    wrap.appendChild(axis);
+  }
+  const room = scrollBox.clientWidth - axis.firstChild.offsetWidth - 24;  // 24 是 .tracks 右邊的留白
+  const count = Math.max(1, daysNeeded(), Math.floor(room/dayW));
+  while(axis.children.length-1 > count && !g) axis.lastChild.remove();
+  for(let i=axis.children.length-1; i<count; i++) axis.appendChild(makeDay(i));
+  if(g) return;
+  for(const track of wrap.querySelectorAll(".track")){
+    let at = 0;
+    for(const b of track.querySelectorAll(".task-block")){
+      const task = taskMap.get(b.dataset.id);
+      const from = Math.floor(at + EPS);
+      at += daysOf(task);
+      const to = Math.max(from, Math.ceil(at - EPS) - 1);
+      const short = d=>`${d.getMonth()+1}/${d.getDate()}`;
+      if(!task.isBlank) b.title = `${task.name}（${short(dayAt(from))}${to>from ? "～" + short(dayAt(to)) : ""}）`;
+    }
+  }
+}
+function makeDay(i){
+  const d = dayAt(i);
+  const el = document.createElement("div");
+  el.className = "day" + (d.getDay()%6===0 ? " weekend" : "");
+  el.style.width = dayW + "px";
+  const add = (cls, text)=>{ const s = document.createElement("span"); s.className = cls; s.textContent = text; el.appendChild(s); };
+  add("date", i===0 || d.getDate()===1 ? `${d.getMonth()+1}/${d.getDate()}` : d.getDate());
+  add("week", "日一二三四五六"[d.getDay()]);
+  if(i===0 || (d.getMonth()===0 && d.getDate()===1)) add("year", d.getFullYear());
+  return el;
 }
 function makeLabel(name){
   const label = document.createElement("button");
@@ -464,6 +611,7 @@ function moveDrag(){
     x += b.offsetWidth + GAP;
   }
   placeSlot(track, before);
+  updateDates();
 }
 function nearestTrack(y){
   const box = scrollBox.getBoundingClientRect();
@@ -509,20 +657,47 @@ function startResize(){
   g.mode = "resize";
   g.w0 = g.blk.offsetWidth;
   g.scroll0 = scrollBox.scrollLeft;
+  const task = taskMap.get(g.blk.dataset.id);
+  if(startDate || task.days!==null) g.days0 = daysOf(task);  // 用天數的，拉的時候半天一格
   g.blk.classList.add("resizing");
   document.body.classList.add("is-resizing");
   capture();
   autoScroll();
 }
 function moveResize(){
+  if(g.days0){
+    const dx = (g.x - g.x0) + (scrollBox.scrollLeft - g.scroll0);
+    const unit = startDate ? dayW : DAY_W;
+    // 沒拉超過四分之一天就當作沒變，自己打的 1/3d 才不會被碰一下就改掉
+    g.newDays = Math.abs(dx) < unit/4 ? g.days0 : Math.min(MAX_DAYS, Math.max(startDate ? .5 : 1, Math.round((g.days0 + dx/unit)*2)/2));
+    setWidth(g.blk, startDate ? g.newDays*dayW - GAP : Math.max(MIN_W, g.newDays*DAY_W));
+    fitText(g.blk);
+    updateDates();
+    return;
+  }
   g.newW = Math.round(Math.max(MIN_W, g.w0 + (g.x - g.x0) + (scrollBox.scrollLeft - g.scroll0)));
   g.blk.style.width = g.newW + "px";
   fitText(g.blk);
 }
 function finishResize(){
-  const {blk, newW, w0, moved} = g;
+  const {blk, newW, w0, moved, days0, newDays} = g;
+  if(days0 && moved && newDays && newDays!==days0){
+    Object.assign(taskMap.get(blk.dataset.id), {days:newDays, raw:newDays + "d", hasLen:true, w:Math.max(MIN_W, newDays*DAY_W)});
+  }
   endGesture();
   if(!moved){ toggleDone(blk); return; }  // 只是點在把手上、沒有拉：一樣當成打勾
+  if(days0){
+    if(newDays===days0) return;
+    if(startDate){
+      // 一天的寬度可能跟著變，讓手上這塊留在原本的位置
+      const left = blk.getBoundingClientRect().left;
+      layoutDates();
+      scrollBox.querySelectorAll(".task-block").forEach(fitText);
+      scrollBox.scrollLeft += blk.getBoundingClientRect().left - left;
+    }
+    syncGanttToTextarea();
+    return;
+  }
   if(!newW || newW===w0) return;
   taskMap.get(blk.dataset.id).w = newW;
   syncGanttToTextarea();
@@ -553,7 +728,7 @@ function cancelGesture(){
   if(!g) return;
   if(g.mode==="resize"){
     const {blk} = g;
-    blk.style.width = taskMap.get(blk.dataset.id).w + "px";
+    setWidth(blk, widthOf(taskMap.get(blk.dataset.id)));
     endGesture();
     fitText(blk);
   }else endGesture();
@@ -569,6 +744,7 @@ function endGesture(){
   old.blk.classList.remove("lifted", "resizing");
   document.body.classList.remove("is-dragging", "is-resizing");
   scrollBox.querySelectorAll(".active-hover").forEach(t=>t.classList.remove("active-hover"));
+  updateDates();
 }
 
 /* === 複製、匯出、深淺色 === */
@@ -586,7 +762,8 @@ function drawChart(){
   const box = container.getBoundingClientRect();
   const pad = 16;
   const tracks = [...container.querySelectorAll(".track")];
-  const right = Math.max(...[...container.querySelectorAll(".task-block, .track-label")].map(b=>b.getBoundingClientRect().right)) - box.left;
+  const days = [...container.querySelectorAll(".day")];
+  const right = Math.max(...[...container.querySelectorAll(".task-block, .track-label"), ...days.slice(0, startDate ? daysNeeded() : 0)].map(b=>b.getBoundingClientRect().right)) - box.left;
   const fullW = Math.ceil(Math.max(container.clientWidth, right) + pad*2);
   const fullH = Math.ceil(container.querySelector(".tracks").offsetHeight + pad*2);
   const scale = Math.min(2, 16000/fullW);
@@ -605,6 +782,27 @@ function drawChart(){
     return {x:r.left - box.left + pad, y:r.top - top0 + pad, w:r.width, h:r.height};
   };
   const setFont = (el, weight)=>{ const s = getComputedStyle(el); ctx.font = `${weight || s.fontWeight} ${s.fontSize} ${s.fontFamily}`; };
+  // 日期先畫，方塊才會疊在上面
+  days.forEach(el=>{
+    const p = place(el);
+    if(p.x + p.w > fullW - pad + 1) return;
+    if(el.classList.contains("weekend")){
+      ctx.fillStyle = page.getPropertyValue("--weekend").trim();
+      ctx.fillRect(p.x, pad, p.w, p.y + p.h - pad);
+    }
+    ctx.fillStyle = page.getPropertyValue("--day-line").trim();
+    ctx.fillRect(p.x, pad, 1, p.y + p.h - pad);
+    ctx.fillStyle = page.getPropertyValue("--border-strong").trim();
+    ctx.fillRect(p.x, p.y, p.w, 1);
+    ctx.textAlign = "center";
+    for(const span of el.children){
+      const q = place(span);
+      ctx.fillStyle = getComputedStyle(span).color;
+      setFont(span);
+      ctx.fillText(span.textContent, q.x + q.w/2, q.y + q.h/2 + 1);
+    }
+    ctx.textAlign = "left";
+  });
   tracks.forEach(tr=>{
     const label = tr.querySelector(".track-label");
     if(label){
@@ -633,16 +831,17 @@ function drawChart(){
       roundRect(ctx, p.x, p.y, p.w, p.h, 10);
       ctx.fill();
       ctx.fillStyle = s.color;
-      let x = p.x + 12;
+      const side = parseFloat(s.paddingLeft);
+      let x = p.x + side;
       const y = p.y + p.h/2 + 1;
       const textEl = b.querySelector(".task-block-text");
-      if(task.done){
+      if(task.done && !b.classList.contains("tight")){
         setFont(b, 700);
         ctx.fillText("✓", x, y);
         x += ctx.measureText("✓").width + 6;
       }
       setFont(textEl);
-      const shown = clip(ctx, task.name, p.x + p.w - 12 - x);
+      const shown = clip(ctx, task.name, p.x + p.w - side - x);
       ctx.fillText(shown, x, y);
       if(task.done){
         ctx.fillRect(x, Math.round(y), ctx.measureText(shown).width, 1.2);
@@ -709,7 +908,7 @@ ta.addEventListener("input", e=>{ if(!isComposing && !e.isComposing) scheduleRen
 btnCopy.onclick = copyText;
 btnToggleTheme.onclick = toggleTheme;
 btnPngTop.onclick = exportPng;
-window.addEventListener("resize", ()=>{ fitLabels(); });
+window.addEventListener("resize", ()=>{ fitLabels(); updateDates(); });
 
 /* === 頁面初始化：沒有存過主題就預設淺色 === */
 applyTheme(load(THEME_STORAGE_KEY) !== "dark");
